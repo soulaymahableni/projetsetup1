@@ -1,0 +1,397 @@
+Full Stack Development
+Angular & Next.js - Part I
+Project Setup
+Install Node.js and verify:
+
+node -v
+
+Angular project setup (see Angular web site):
+
+ng new ngapp --standalone false
+
+start angular project:
+
+ng serve
+
+Nextjs project setup (see Next.js web site) in the same folder as the angular project (project
+name nxapp):
+
+npx create-next-app@latest
+
+start next.js project:
+
+npm run dev
+
+Understanding project structure
+open the 2 projects in visual studio code each
+Understanding project folders in Angular and Next.js
+ex: package.json : npm run X (the script part)
+ex: tsconfig.json : compiler options, javascript linting and specification used, the
+'strict' option
+ex: package-lock.json
+ex: public in next.js and src/assets in angular they keep the static files
+
+ex: .next/cache and .angular/cache contains all the dependencies needed by th
+application
+ex: node_modules contains downloaded dependencies
+ex: src folder where to add code
+the default page rendered:
+next.js: page.tsx
+angular: app.component.html
+In angular, we have app.component.css , app.component.html and app.component.ts files
+In Next.js, we have only page.tsx file where we keep every thing (html, css and typescript)
+Create our app from scratch, for that:
+in angular app.component.html or app.html , just leave
+in next.js src/app/page.tsx , just leave:
+
+export default function Home() {
+return (
+<>
+</>
+);
+}
+
+To write global CSS (CSS that will be applied for all pages):
+In Next.js, use src/app/global.css
+In Angular, use src/style.css
+Page Routing - Routing from Html file
+Angular Routing
+add a component named header using the command line:
+
+ng g component header
+
+To use this header component, in app.component.html add the following line before
+<router-outlet /> and see the result in the browser:
+
+<app-header></app-header>
+<router-outlet />
+
+Change the content of header component, replace the content of header.component.html
+file with the following html code to add a navigation bar:
+
+<nav>
+<a>Home</a>
+<a>Login</a>
+<a>Contact</a>
+</nav>
+
+Add a CSS style for the nav bar, in header.component.css add:
+
+nav {
+display: flex;
+text-align: center;
+justify-content: center;
+}
+
+In angular, to add a navigation from one page to another page, we use [router-link] ,
+change header.component.html :
+
+<nav>
+<a [routerLink]="'/'">Home</a>
+<a [routerLink]="'/login'">Login</a>
+<a [routerLink]="'/contact'">Contact</a>
+</nav>
+
+Generate the 2 components login and contact
+To activate the routing, go to app-routing.module.ts and modify the routes variable:
+
+const routes: Routes = [
+{path: 'login', component: Login},
+{path: 'contact', component: Contact}
+];
+
+Next.js Routing
+Create a header component, in src/app create header.tsx file:
+
+import Link from "next/link";
+export default function Header() {
+return (
+<>
+<div className="headerCss">
+<Link href="/">Home</Link>
+<Link href="/login">Login</Link>
+<Link href="/contact">Contact</Link>
+</div>
+</>
+);
+}
+
+Add CSS style for the div containing the menu (class headerCss), in the global.css file
+add:
+
+.headerCss {
+display: flex;
+text-align: center;
+justify-content: center;
+}
+
+Import header component in src/app/page.tsx
+
+import Header from "./header";
+export default function Home() {
+return (
+<>
+<Header />
+</>
+);
+}
+
+Add the login and contact components, for that create 2 folders named login and
+contact under src/app in which you will create page.tsx file for each component:
+Login src/app/login/page.tsx :
+
+export default function Login() {
+return (
+<>
+<div>Login page</div>
+</>
+);
+}
+
+Contact src/app/contact/page.tsx :
+
+export default function Contact() {
+return (
+<>
+<div>Contact page</div>
+</>
+);
+}
+
+Page Routing - Routing from Typescript file
+Angular Routing
+In app.html file, add the 2 buttons:
+
+<app-header></app-header>
+<button (click)="gotoLogin()">Login Page</button>
+<button (click)="gotoContact()">Contact Page</button>
+<router-outlet />
+
+In app.ts file, add the following code in the AppComponent class:
+
+...
+export class App () {
+// import and inject in build angular Router module
+constructor(private router: Router) { }
+gotoLogin() {
+this.router.navigate(['/login']);
+}
+gotoContact() {
+this.router.navigate(['/contact']);
+}
+}
+
+Now validate the result in the browser
+Next.js Routing
+To demonstrate routing in Next.js, in page.tsx add a div tag with 2 buttons:
+
+"use client" // add this for client rendering and interactivity
+import Header from "./header";
+import { useRouter } from "next/navigation";
+export default function Home() {
+// Use the 'useRouter module'
+const router = useRouter();
+async function gotoLogin() {
+router.push('/login')
+}
+async function gotoContact() {
+router.push('/contact')
+}
+return (
+<>
+<Header />
+<div>
+// you can add tailwind css effect to the buttons!
+<button onClick={gotoLogin}>Login Page</button>
+<button onClick={gotoContact}>Contact Page</button>
+</div>
+</>
+);
+}
+
+Page Routing - Accessing Route params
+Angular - Accessing Route params
+This part explain how to get parameters from url, ex: http://localhost/contact/123 , for
+that in app-routing.module.ts change the contact route to add an id parameter:
+
+{path: 'contact/:id', component: ContactComponent}
+
+and in header.component.html change the contact link to add an id value:
+
+<a [router-link]="'/contact/123'">Contact</a>
+
+Now to show the id value in the contact page when the link contact is clicked, we will use the
+angular module ActivatedRoute to get the id value. Add this code to
+contact.component.ts file:
+
+export class ContactComponent {
+id: any;
+// we use the dependency injection
+constructor(private route: ActivatedRoute) {
+this.route.paramMap.subscribe((paramMap) => {
+// we call for 'id' parameter, the same name used in the route
+this.id = paramMap.get("id");
+});
+}
+}
+
+Now display the 'id' in the contact page using the String Interpolation :
+
+<p>contact works!</p>
+Contact Page Id: {{id}}
+
+Next.js - Accessing Route params
+We will do the same example with Next.js, in page.tsx page change the gotoContact()
+function to add an id value:
+
+async function gotoContact() {
+router.push("/contact/123");
+}
+
+Then to be able to get the parameter in contact.tsx , rename and put the file under
+src/app/contact/[id]/page.tsx folder:
+
+"use client" // add this for client rendering and interactivity
+import { useParams } from "next/navigation";
+export default function Contact() {
+const params = useParams();
+const id = params?.id;
+return (
+<>
+<div>Contact Page</div>
+<h2>Contact ID: {id}</h2>
+</>
+);
+}
+
+Sharing Data - From Parent to Child
+Angular - Sharing Data from Parent to Child
+Create a component named child :
+
+ng g component child
+
+then app.html import child component just before router-outlet :
+
+...
+<app-child></app-child>
+<router-outlet />
+
+in app.ts, add the following variable:
+
+...
+export class App {
+content = 'Content from Parent'
+...
+}
+
+to pass the data to the child component from the parent component (in this case the App
+component), in app.html modify the app-child tag as following:
+
+...
+<app-child [content]="content"></app-child>
+
+then in child component in child.ts use @Input to import the data from parent
+component:
+
+export class Child {
+@Input('content') content: any;
+...
+}
+
+Use string interpolation in child.html to show content variable:
+
+<p> Content from parent: {{ content }} </p>
+
+now let's pass a list of values, in app.ts add a list of states:
+
+export class App {
+states = ['Tozeur', 'Tunis', 'Nabeul'];
+...
+}
+
+Change app.html to pass the states list to the child component:
+
+<app-child [states]="states"></app-child>
+
+in child.ts change the input to be : @Input('states') states: any;
+And in child.html change the content variable by states :
+
+<p> States List: {{ states }} </p>
+
+We can also iterate the states list using for loop, in child.html modify the code as
+following:
+
+@for(state of states; track state){
+<div> Name: {{ state }} </div>
+}@empty {
+<div>States are empty</div>
+}
+
+Next.js - Sharing Data from Parent to Child
+under src/app/ , create child/page.tsx :
+
+// add a parameter 'states'
+export default function Child({states}) {
+return (
+<>
+<ul>
+{states.map(state => (<li> {state} </li>))}
+</ul>
+</>
+);
+}
+
+We will pass the data from Home component to Child component, for that in
+/src/app/page.tsx add the following:
+
+...
+// Add this !!!
+const [states, setStates] = useState(['Tozeur', 'Gafsa', 'Tunis'])
+return (
+<>
+<Header />
+<div>
+
+<button onClick={gotoLogin} className="bg-blue-500 hover:bg-blue-700 text-
+white font-bold py-2 px-4 rounded">Login Page</button>
+
+<button onClick={gotoContact} className="bg-green-500 hover:bg-green-700
+
+text-white font-bold py-2 px-4 rounded ml-2">Contact Page</button>
+</div>
+// Add this !!!
+<Child states = {states} />
+</>
+);
+}
+
+API Calls
+API Calling (Angular)
+Add a new component named products
+Then in src\app\app-module.ts , add the following in the providers list:
+
+...
+providers: [
+...
+provideHttpClient(withInterceptorsFromDi())
+],
+
+In src\app\products\products.ts , add:
+
+product: any
+constructor(private http: HttpClient) {
+this.http.get('https://dummyjson.com/products/1').subscribe(data => {
+this.product = data
+})
+}
+
+In src\app\products\products.html , add:
+
+{{ product.title }} - {{ product.description }}
+
+Add the product component to src\app\app.html to show it
+API Calling (Next.js)
+Add a new component named products
+Then in src\app\products\page.tsx add the following:
+
+Add the product component to src\app\page.tsx to show it
